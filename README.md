@@ -1,5 +1,7 @@
 # 记忆星图 · Memory Constellation
 
+**中文** | [English](README.en.md)
+
 把 **LLM Wiki 格式**的 markdown 知识库（frontmatter + `[[wikilink]]`）变成一张可以旋转的 3D 深空星图。
 一条命令生成单文件 HTML，双击即可离线打开；也可以在页面上点「更新记忆」，选一个 wiki 文件夹当场重建。
 
@@ -11,7 +13,7 @@
 
 **🔭 在线体验（GitHub Pages）**：[aniolyoung.github.io/memory-starmap](https://aniolyoung.github.io/memory-starmap/) —— 打开即玩，不需要下载任何东西。
 
-**English**: Memory Constellation turns a folder of interlinked markdown notes into a self-contained 3D star map (nodes = pages, edges = `[[wikilinks]]`). Single-file HTML, works offline by double-click. A built-in "更新记忆 / Sync memory" button re-parses a local wiki folder entirely in the browser — nothing is uploaded. **Scope**: it visualizes LLM-Wiki-style markdown knowledge bases (YAML frontmatter + `[[wikilinks]]`, e.g. a `~/wiki` maintained with Hermes' `llm-wiki` skill, or an Obsidian vault). It does **not** read Hermes Agent's built-in memory files (`~/.hermes/memories/MEMORY.md`, `USER.md`).
+**English**: Memory Constellation turns a folder of interlinked markdown notes into a self-contained 3D star map. → [Read the full English README](README.en.md)
 
 ## 支持哪些记忆？
 
@@ -33,7 +35,7 @@
 - **真数据**：节点 = 页面，大小 = 连接数，颜色 = 首个标签（星域），连线 = wikilink（粗细/亮度随引用次数）。
 - **交互**：拖拽旋转 · 滚轮缩放 · 闲置自转 · 悬停提示 · 点击看摘要/元数据/出链入链（`↔` 双向）· 链接跳转 · 搜索（标题/标签/摘要，回车聚焦）· 随机探索 · 重置视角 · 星域筛选。
 - **更新记忆（浏览器内）**：顶部「更新记忆」→ 选 wiki 文件夹 → 浏览器本地解析 markdown、计算布局、重建星图；再点「下载更新后的 HTML」得到一个包含最新数据、可分享的独立文件。
-- **中文 / English 界面**：默认跟随浏览器语言，右上角一键切换（`中` / `EN`，选择记住在 localStorage）；星域配色支持英文标签别名（`People` / `Companies` / `Projects` / `Methods` / `Tech`…），英文知识库不再是清一色灰色。
+- **中文 / English 界面**：默认跟随浏览器语言，右上角一键切换（按钮显示 `English` / `中文`，选择记住在 localStorage）；星域配色支持英文标签别名（`People` / `Companies` / `Projects` / `Methods` / `Tech`…），英文知识库不再是清一色灰色。
 - **CLI 构建**：`python3 build_starmap.py --wiki <你的 wiki>` 生成同样的单文件。
 - 标签自动避让（屏幕级碰撞检测）；`prefers-reduced-motion` 下关闭自转/闪烁等动效。
 
@@ -81,7 +83,7 @@ memory-starmap/
 ├── demo.html             演示（用虚构 demo wiki 构建，可直接打开）
 ├── index.html            与 demo.html 相同 —— 供 GitHub Pages 作为首页
 ├── screenshots/          预览图
-├── README.md
+├── README.md / README.en.md   中文 / 完整英文说明
 └── LICENSE
 ```
 
@@ -90,11 +92,12 @@ memory-starmap/
 | 想改 | 位置 |
 |---|---|
 | 星域颜色 | `template.html` 的 `GROUP_COLORS`（JS）与 `build_starmap.py` 的 `GROUP_COLORS`（Python，CLI 用） |
-| 星体大小 | `template.html`：`const base = 3.0 + Math.min(3.6, Math.sqrt(n.deg) * 0.62)` |
+| 星体大小 | `template.html`：`const base = 3.2 + Math.min(4.0, Math.sqrt(n.deg || 0) * 0.68)` |
 | 辉光/星芒 | `glowTex()` / `flareTex()`；星芒阈值在 `(n.deg || 0) >= 6` |
 | 银河亮度/方向 | `skyTexture()` 里的系数与 `nx, ny, nz`（法线需 ⟂ 默认视线） |
 | 布局半径 / 迭代 | `build_starmap.py` 的 `52.0`、`420`；`template.html` 的 `layoutJS()` 同款参数 |
 | 同屏标签数 | 帧循环里 `maxLabels`（默认 16，选中/搜索时 40） |
+| 界面文案 | `template.html` 的 `I18N`（zh / en 两套字典，`langBtn` 是切换按钮文字） |
 
 修改后重新 `python3 build_starmap.py --wiki ...`（或直接重新打开 `demo.html` 调试）。
 
@@ -105,13 +108,14 @@ memory-starmap/
 - 读取你选择的文件夹里的所有 `.md`（跳过 `raw/ _archive/ _viz/ .git/` 与根目录 `SCHEMA/index/log`）。
 - 在浏览器里完成 Python 构建器同样的工作：解析 frontmatter / 摘要 / `[[wikilink]]` → 3D 力导向布局（`layoutJS`）→ 清空旧场景并重建（`buildGraph`）。
 - 不会修改你的任何文件；「下载更新后的 HTML」会把当前数据写回 `<script id="graph-data">`，生成一个独立文件。
-- 也可用控制台调用：`window.__starmap.importPages([{path:'entities/a.md', text:'...'}])`。
+- 也可用控制台调用：`window.__starmap.importPages([{path:'entities/a.md', text:'...'}])`（另有 `setLang('en' | 'zh')`、`select(id)`）。
 
 ## 说明
 
 - 无版权风险：背景银河/星云/星芒全部由 canvas 噪声函数在运行时计算生成。
 - 大仓库（几千个页面）会让浏览器内构建变慢（O(n²) 力导向布局，迭代次数会自动减少）；这种规模建议用 CLI（Python 版更快）生成后再分享 HTML。
 - 星图数据只包含标题、标签、摘要（≤180 字）、字数与链接关系，不嵌入正文全文。
+- GitHub Pages 可能有最多 10 分钟的缓存（`cache-control: max-age=600`），改完没看到变化请强制刷新（⌥⌘R / Ctrl-F5）。
 
 ## License
 
