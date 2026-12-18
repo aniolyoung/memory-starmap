@@ -1,7 +1,9 @@
 # 记忆星图 · Memory Constellation
 
-把 markdown 知识库（LLM Wiki 风格：frontmatter + `[[wikilink]]`）变成一张可以旋转的 3D 深空星图。
+把 **LLM Wiki 格式**的 markdown 知识库（frontmatter + `[[wikilink]]`）变成一张可以旋转的 3D 深空星图。
 一条命令生成单文件 HTML，双击即可离线打开；也可以在页面上点「更新记忆」，选一个 wiki 文件夹当场重建。
+
+> ⚠️ 本项目读的是 **LLM Wiki / 双向链接笔记**，**不是** Hermes Agent 的内置记忆（`~/.hermes/memories/MEMORY.md`、`USER.md`）——两者区别见下方「支持哪些记忆？」。
 
 ![记忆星图](screenshots/preview.jpg)
 
@@ -9,7 +11,18 @@
 
 **🔭 在线体验（GitHub Pages）**：[aniolyoung.github.io/memory-starmap](https://aniolyoung.github.io/memory-starmap/) —— 打开即玩，不需要下载任何东西。
 
-**English**: Memory Constellation turns a folder of interlinked markdown notes into a self-contained 3D star map (nodes = pages, edges = `[[wikilinks]]`). Single-file HTML, works offline by double-click. A built-in "更新记忆 / Sync memory" button re-parses a local wiki folder entirely in the browser — nothing is uploaded.
+**English**: Memory Constellation turns a folder of interlinked markdown notes into a self-contained 3D star map (nodes = pages, edges = `[[wikilinks]]`). Single-file HTML, works offline by double-click. A built-in "更新记忆 / Sync memory" button re-parses a local wiki folder entirely in the browser — nothing is uploaded. **Scope**: it visualizes LLM-Wiki-style markdown knowledge bases (YAML frontmatter + `[[wikilinks]]`, e.g. a `~/wiki` maintained with Hermes' `llm-wiki` skill, or an Obsidian vault). It does **not** read Hermes Agent's built-in memory files (`~/.hermes/memories/MEMORY.md`, `USER.md`).
+
+## 支持哪些记忆？
+
+**一句话：支持「LLM Wiki 格式」的 markdown 知识库；不直接读 Hermes Agent 的内置记忆。**
+
+| 记忆来源 | 是否支持 | 说明 |
+|---|---|---|
+| **LLM Wiki 格式的知识库**<br>（Markdown + YAML frontmatter + `[[wikilink]]` 的目录） | ✅ 原生支持 | 这就是本项目的「星」与「连线」：每个 `.md` 一颗星，每条 `[[slug]]` 一根线，标签 = 星域。Hermes 用 `llm-wiki` skill 维护的 `~/wiki`（`entities/`、`concepts/`、`index.md`、`log.md`、`SCHEMA.md`、`raw/`）就是这种格式；Obsidian vault 或其他双向链接笔记同样适用。 |
+| **Hermes Agent 的内置持久记忆**<br>`~/.hermes/memories/MEMORY.md`、`USER.md` | ❌ 不直接读取 | 那是每轮注入 Agent 的纯文本（`§` 分隔的条目，没有标题、标签、`[[链接]]`），没有图结构，放进星图只会是一堆没有连线的孤立点。页面的「更新记忆」按钮选的是 **wiki 文件夹**（顶层有 `index.md` 或 `entities/` 等 md 的目录），不是 `~/.hermes/memories/`。 |
+
+想把 Hermes 的日常记忆搬上星图：先用 `llm-wiki` 把值得长期保留的事实整理成 `entities/xxx.md` / `concepts/xxx.md` 并互相 `[[链接]]`，星图读的就是这个 wiki——它不会碰 `MEMORY.md` / `USER.md`。
 
 ---
 
