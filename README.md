@@ -1,0 +1,109 @@
+# 记忆星图 · Memory Constellation
+
+把 markdown 知识库（LLM Wiki 风格：frontmatter + `[[wikilink]]`）变成一张可以旋转的 3D 深空星图。
+一条命令生成单文件 HTML，双击即可离线打开；也可以在页面上点「更新记忆」，选一个 wiki 文件夹当场重建。
+
+![记忆星图](screenshots/preview.jpg)
+
+> 纯代码生成银河、星云、星尘与星芒，不使用任何第三方图片素材，离线可用，不依赖 CDN。
+
+**🔭 在线体验（GitHub Pages）**：[aniolyoung.github.io/memory-starmap](https://aniolyoung.github.io/memory-starmap/) —— 打开即玩，不需要下载任何东西。
+
+**English**: Memory Constellation turns a folder of interlinked markdown notes into a self-contained 3D star map (nodes = pages, edges = `[[wikilinks]]`). Single-file HTML, works offline by double-click. A built-in "更新记忆 / Sync memory" button re-parses a local wiki folder entirely in the browser — nothing is uploaded.
+
+---
+
+## 特性
+
+- **单文件离线**：Three.js 内联进 HTML，无网络、无服务器、无安装。
+- **程序化深空**：天球银河带（亮带 + 暗尘 + 银核）、丝状星云、星域星尘、大星星芒、闪烁星野、远景旋涡星系、偶发流星。
+- **真数据**：节点 = 页面，大小 = 连接数，颜色 = 首个标签（星域），连线 = wikilink（粗细/亮度随引用次数）。
+- **交互**：拖拽旋转 · 滚轮缩放 · 闲置自转 · 悬停提示 · 点击看摘要/元数据/出链入链（`↔` 双向）· 链接跳转 · 搜索（标题/标签/摘要，回车聚焦）· 随机探索 · 重置视角 · 星域筛选。
+- **更新记忆（浏览器内）**：顶部「更新记忆」→ 选 wiki 文件夹 → 浏览器本地解析 markdown、计算布局、重建星图；再点「下载更新后的 HTML」得到一个包含最新数据、可分享的独立文件。
+- **CLI 构建**：`python3 build_starmap.py --wiki <你的 wiki>` 生成同样的单文件。
+- 标签自动避让（屏幕级碰撞检测）；`prefers-reduced-motion` 下关闭自转/闪烁等动效。
+
+## 快速开始
+
+### 方式 A：开箱即用（不需要 Python）
+
+1. 想先看效果：直接打开 [在线 demo](https://aniolyoung.github.io/memory-starmap/)；或下载/克隆本仓库，双击打开 [`demo.html`](demo.html)（内置一份虚构的演示 wiki，18 颗星；预览图就是它）。
+2. 点右上角 **更新记忆** → **选择 Wiki 文件夹** → 选你的 markdown 知识库目录。
+3. 星图会当场重建（只读本地文件，不上传）。点 **下载更新后的 HTML** 保存一份包含你数据、可独立分享的 `memory-starmap.html`。
+
+浏览器要求：Chrome / Edge / Safari / Firefox 近两年的版本，支持 `<input webkitdirectory>` 与 WebGL。
+
+### 方式 B：命令行构建（可放进 CI / 定时任务）
+
+```bash
+python3 build_starmap.py --wiki ~/wiki
+# → ~/wiki/memory-starmap.html
+# 也可指定：--wiki ./notes --out ./site/memory-starmap.html
+```
+
+只需要 Python 3 标准库，不用 `pip install` 任何东西。
+把输出的 HTML 传到 GitHub Pages / 静态站点即可分享（`demo.html` 就是这样生成的）。
+
+## Wiki 约定
+
+| 项 | 要求 |
+|---|---|
+| 文件 | 任意子目录里的 `.md`（推荐 `entities/`、`concepts/` 等） |
+| frontmatter | `title`、`tags`、`type`、`updated`、`created`，YAML 写在 `---` 之间 |
+| 链接 | `[[slug]]`、`[[slug|显示名]]`、`[[slug#标题]]`，slug = 文件名（不含 `.md`） |
+| 星域 | 取 `tags` 的第一个标签；颜色在 `GROUP_COLORS`，未收录的标签自动从调色板分配 |
+| 摘要 | 优先 `index.md` 里的 `- [[slug]] — 摘要`；没有则取正文第一段 |
+| 跳过的内容 | `raw/`、`_archive/`、`_viz/`、`.git/`、`node_modules/`，根目录的 `SCHEMA.md` / `index.md` / `log.md` |
+
+兼容按 [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 方式组织的目录结构（如 [llm-wiki skill](https://hermes-agent.nousresearch.com/docs) 的默认布局）。
+
+## 文件结构
+
+```
+memory-starmap/
+├── build_starmap.py      CLI 构建：解析 wiki → 3D 力导向布局 → 注入 HTML
+├── template.html         页面本体：CSS + Three.js 场景 + 浏览器内解析/导出
+├── vendor/three.min.js   Three.js r128（MIT，内联进输出）
+├── demo.html             演示（用虚构 demo wiki 构建，可直接打开）
+├── index.html            与 demo.html 相同 —— 供 GitHub Pages 作为首页
+├── screenshots/          预览图
+├── README.md
+└── LICENSE
+```
+
+## 调参
+
+| 想改 | 位置 |
+|---|---|
+| 星域颜色 | `template.html` 的 `GROUP_COLORS`（JS）与 `build_starmap.py` 的 `GROUP_COLORS`（Python，CLI 用） |
+| 星体大小 | `template.html`：`const base = 3.0 + Math.min(3.6, Math.sqrt(n.deg) * 0.62)` |
+| 辉光/星芒 | `glowTex()` / `flareTex()`；星芒阈值在 `(n.deg || 0) >= 6` |
+| 银河亮度/方向 | `skyTexture()` 里的系数与 `nx, ny, nz`（法线需 ⟂ 默认视线） |
+| 布局半径 / 迭代 | `build_starmap.py` 的 `52.0`、`420`；`template.html` 的 `layoutJS()` 同款参数 |
+| 同屏标签数 | 帧循环里 `maxLabels`（默认 16，选中/搜索时 40） |
+
+修改后重新 `python3 build_starmap.py --wiki ...`（或直接重新打开 `demo.html` 调试）。
+
+## 更新记忆按钮怎么工作
+
+![更新记忆](screenshots/sync.jpg)
+
+- 读取你选择的文件夹里的所有 `.md`（跳过 `raw/ _archive/ _viz/ .git/` 与根目录 `SCHEMA/index/log`）。
+- 在浏览器里完成 Python 构建器同样的工作：解析 frontmatter / 摘要 / `[[wikilink]]` → 3D 力导向布局（`layoutJS`）→ 清空旧场景并重建（`buildGraph`）。
+- 不会修改你的任何文件；「下载更新后的 HTML」会把当前数据写回 `<script id="graph-data">`，生成一个独立文件。
+- 也可用控制台调用：`window.__starmap.importPages([{path:'entities/a.md', text:'...'}])`。
+
+## 说明
+
+- 无版权风险：背景银河/星云/星芒全部由 canvas 噪声函数在运行时计算生成。
+- 大仓库（几千个页面）会让浏览器内构建变慢（O(n²) 力导向布局，迭代次数会自动减少）；这种规模建议用 CLI（Python 版更快）生成后再分享 HTML。
+- 星图数据只包含标题、标签、摘要（≤180 字）、字数与链接关系，不嵌入正文全文。
+
+## License
+
+MIT © 2026 Antonio Young. Three.js 为 MIT 许可（`vendor/three.min.js` 保留原始版权头）。
+
+## 灵感
+
+- [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
+- DSH 记忆星图系列插件（dsh-memory-starmap / dsh-memory-nebula / dsh-memory-panel 等）——本项目的星云与星图意象受其启发，但实现为独立的零后端单文件工具。
