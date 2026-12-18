@@ -322,10 +322,19 @@
   let LANG = 'zh';
   let lastImport = null;
   function tr(k, a){ const v = I18N[LANG][k]; if (typeof v === 'function') return (a === undefined) ? v : v(a); return v; }
+  // 常用星域名的中英对照（数据里的 tag 保持原样，只在界面上翻译显示）
+  const DOMAIN_I18N = {
+    zh: { 'People':'人物','Person':'人物','Company':'公司','Companies':'公司','Organization':'公司','Org':'公司',
+          'Project':'项目','Projects':'项目','Method':'方法论','Methodology':'方法论','Methods':'方法论',
+          'Tech':'技术','Technology':'技术','Technologies':'技术','Astrology':'命理','Other':'其他',
+          'Uncategorized':'未分类','Finance':'财税','Finance & Tax':'财税','Education':'国际教育','Exams':'考试','Assessment':'评估' },
+    en: { '人物':'People','公司':'Companies','项目':'Projects','方法论':'Methods','技术':'Tech','命理':'Astrology',
+          '财税':'Finance & Tax','国际教育':'International Education','考试':'Exams','评估':'Assessment',
+          '其他':'Other','未分类':'Uncategorized' }
+  };
   function domainLabel(name){
-    if (name === '其他' || name === 'Other') return tr('other');
-    if (name === '未分类' || name === 'Uncategorized') return tr('uncategorized');
-    return name;
+    const d = DOMAIN_I18N[LANG] || {};
+    return d[name] || name;
   }
   function applyStatic(){
     document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
@@ -889,7 +898,7 @@
   const tip = $('#tip'), tipT = tip.querySelector('.t'), tipS = tip.querySelector('.s');
   function showTip(o){
     tipT.textContent = o.data.title || o.data.id;
-    tipS.textContent = ((o.data.tags || []).join(' · ') || tr('uncategorized')) + '　' + tr('tipConn')(o.data.deg || 0);
+    tipS.textContent = (((o.data.tags || []).map(domainLabel).join(' · ')) || tr('uncategorized')) + '　' + tr('tipConn')(o.data.deg || 0);
     tip.style.opacity = '1';
     moveTip(pointerX, pointerY);
   }
@@ -924,9 +933,9 @@
   function fillPanel(n){
     $('#pDot').style.background = n.color;
     $('#pDot').style.boxShadow = '0 0 8px ' + n.color;
-    $('#pGroup').textContent = (n.tags || []).join(' / ') || tr('uncategorized');
+    $('#pGroup').textContent = (n.tags || []).map(domainLabel).join(' / ') || tr('uncategorized');
     $('#pTitle').textContent = n.title || n.id;
-    $('#pTags').innerHTML = (n.tags || []).map(t => '<span class="ptag">' + esc(t) + '</span>').join('');
+    $('#pTags').innerHTML = (n.tags || []).map(x => '<span class="ptag">' + esc(domainLabel(x)) + '</span>').join('');
     $('#pSum').textContent = n.summary || tr('noSummary');
     $('#pType').textContent = ({ entity: tr('typeEntity'), concept: tr('typeConcept') })[n.type] || n.type || '—';
     $('#pUpd').textContent = n.updated || '—';
