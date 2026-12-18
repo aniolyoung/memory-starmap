@@ -33,6 +33,7 @@
 - **真数据**：节点 = 页面，大小 = 连接数，颜色 = 首个标签（星域），连线 = wikilink（粗细/亮度随引用次数）。
 - **交互**：拖拽旋转 · 滚轮缩放 · 闲置自转 · 悬停提示 · 点击看摘要/元数据/出链入链（`↔` 双向）· 链接跳转 · 搜索（标题/标签/摘要，回车聚焦）· 随机探索 · 重置视角 · 星域筛选。
 - **更新记忆（浏览器内）**：顶部「更新记忆」→ 选 wiki 文件夹 → 浏览器本地解析 markdown、计算布局、重建星图；再点「下载更新后的 HTML」得到一个包含最新数据、可分享的独立文件。
+- **中文 / English 界面**：默认跟随浏览器语言，右上角一键切换（`中` / `EN`，选择记住在 localStorage）；星域配色支持英文标签别名（`People` / `Companies` / `Projects` / `Methods` / `Tech`…），英文知识库不再是清一色灰色。
 - **CLI 构建**：`python3 build_starmap.py --wiki <你的 wiki>` 生成同样的单文件。
 - 标签自动避让（屏幕级碰撞检测）；`prefers-reduced-motion` 下关闭自转/闪烁等动效。
 
@@ -64,7 +65,7 @@ python3 build_starmap.py --wiki ~/wiki
 | 文件 | 任意子目录里的 `.md`（推荐 `entities/`、`concepts/` 等） |
 | frontmatter | `title`、`tags`、`type`、`updated`、`created`，YAML 写在 `---` 之间 |
 | 链接 | `[[slug]]`、`[[slug|显示名]]`、`[[slug#标题]]`，slug = 文件名（不含 `.md`） |
-| 星域 | 取 `tags` 的第一个标签；颜色在 `GROUP_COLORS`，未收录的标签自动从调色板分配 |
+| 星域 | 取 `tags` 的第一个标签；颜色在 `GROUP_COLORS`，英文常见标签（People / Company / Projects / Methods / Tech…）通过 `GROUP_ALIASES` 映射到同一套颜色，其余未收录标签自动从调色板分配 |
 | 摘要 | 优先 `index.md` 里的 `- [[slug]] — 摘要`；没有则取正文第一段 |
 | 跳过的内容 | `raw/`、`_archive/`、`_viz/`、`.git/`、`node_modules/`，根目录的 `SCHEMA.md` / `index.md` / `log.md` |
 
