@@ -76,7 +76,7 @@ def parse():
                     break
         meta[sid] = dict(id=sid, title=title, tags=tags, type=f("type") or "concept",
                          updated=f("updated"), created=f("created"),
-                         summary=(sm or "")[:180], chars=len(body))
+                         summary=(sm or "")[:180], chars=len(body), md=body.strip())
         for m in re.finditer(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]", body):
             tgt = m.group(1).strip()
             if tgt in ids and tgt != sid:

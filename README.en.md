@@ -33,6 +33,7 @@ To bring your daily Hermes memory onto the map: first use `llm-wiki` to curate t
 - **Real data**: nodes = pages, size = link count, colour = first tag (domain), lines = wikilinks (thickness/brightness scale with reference count).
 - **Interaction**: drag to rotate · scroll to zoom · idle auto-spin · hover tooltip · click for summary / metadata / outgoing & incoming links (`↔` two-way) · link navigation · search (title / tag / summary, Enter to focus) · random star · reset view · click a domain in the legend to filter.
 - **Sync memory (in the browser)**: top-right **Sync memory** → choose a wiki folder → the browser parses the markdown locally, computes the layout and rebuilds the map; then **Download updated HTML** gives you a standalone file with the latest data that you can share.
+- **Read the full page in-app**: click the page title in the detail panel (or the **Read page** button) to open a built-in Markdown reader — headings, lists, tables, code blocks and quotes render, and `[[wikilinks]]` inside the text are clickable. No hunting for files in Finder.
 - **Chinese / English UI**: follows the browser language by default, with a one-click toggle at the top right (shows `English` or `中文`; the choice is stored in `localStorage`); domain colours understand common English tags via aliases (`People` / `Companies` / `Projects` / `Methods` / `Tech`…), so English knowledge bases are no longer uniformly grey; common domain names are also translated in the UI (人物 → People, 公司 → Companies, 项目 → Projects, 方法论 → Methods, 技术 → Tech, 命理 → Astrology, and back again for English tags in the Chinese UI).
 - **CLI build**: `python3 build_starmap.py --wiki <your wiki>` produces the same single file.
 - Label collision avoidance (screen-space); under `prefers-reduced-motion` the auto-spin / twinkle and other animations are switched off.
@@ -79,6 +80,7 @@ memory-starmap/
 ├── template.html         The page itself: CSS + Three.js scene + in-browser parsing / export
 ├── vendor/three.min.js   Three.js r128 (MIT, inlined into the output)
 ├── demo.html             Demo (built from a fictional demo wiki; open directly)
+├── demo-wiki/            The fictional wiki behind demo.html (18 pages; rebuild it yourself)
 ├── index.html            Same as demo.html — served as the GitHub Pages home page
 ├── screenshots/          Preview images
 ├── README.md / README.en.md
@@ -112,7 +114,7 @@ After editing, re-run `python3 build_starmap.py --wiki ...` (or just reopen `dem
 
 - No copyright risk: the background Milky Way / nebulae / flares are all computed at runtime from canvas noise functions.
 - Very large repositories (thousands of pages) make the in-browser build slow (O(n²) force layout; the iteration count is reduced automatically) — for that scale use the CLI (the Python version is faster) and share the generated HTML.
-- Star-map data contains only titles, tags, summaries (≤ 180 chars), character counts and link relations; full page text is never embedded.
+- Star-map data contains titles, tags, summaries (≤ 180 chars), character counts, link relations **and the full markdown body of every page** (so the built-in reader works offline). Sharing this HTML therefore shares the text of those pages — prune a sensitive wiki before sharing.
 - The GitHub Pages site may be served from cache for up to 10 minutes (`cache-control: max-age=600`); do a hard refresh (⌥⌘R / Ctrl-F5) if you don't see a recent change.
 
 ## License

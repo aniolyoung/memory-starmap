@@ -144,6 +144,45 @@
     padding:8px 16px;border-radius:999px;pointer-events:none;transition:all .3s}
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- 阅读器（Markdown 预览） ---------- */
+  #reader{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    background:rgba(2,4,10,.6);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+  #reader.show{opacity:1;pointer-events:auto}
+  .r-card{position:relative;width:min(860px,calc(100vw - 40px));max-height:86vh;display:flex;flex-direction:column;
+    background:rgba(9,13,24,.96);border:1px solid rgba(255,255,255,.1);border-radius:18px;
+    padding:22px 28px 8px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translateY(10px);transition:transform .25s}
+  #reader.show .r-card{transform:none}
+  #reader .pclose{position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.12);color:#e9eef7;cursor:pointer;font-size:15px;line-height:1}
+  #reader .pclose:hover{background:rgba(255,255,255,.2)}
+  .r-top{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.18em;color:rgba(233,238,247,.55);padding-right:34px}
+  .r-top .dot{width:6px;height:6px;border-radius:50%}
+  .r-card h2{margin:8px 0 4px;font-size:20px;font-weight:600;letter-spacing:.02em;line-height:1.35}
+  .r-body{overflow:auto;margin-top:6px;padding:4px 6px 34px 0;font-size:13.5px;line-height:1.78;color:#cfd8e3}
+  .r-body h1,.r-body h2,.r-body h3,.r-body h4{color:#f2f5fa;line-height:1.4;margin:1.1em 0 .45em;font-weight:600}
+  .r-body h1{font-size:19px} .r-body h2{font-size:16.5px} .r-body h3{font-size:14.5px} .r-body h4{font-size:13.5px;color:#dbe3ef}
+  .r-body p{margin:.45em 0 .8em}
+  .r-body ul,.r-body ol{margin:.3em 0 .9em;padding-left:1.4em}
+  .r-body li{margin:.2em 0}
+  .r-body a{color:#e9b949;text-decoration:none;border-bottom:1px solid rgba(233,185,73,.35)}
+  .r-body a.wl{cursor:pointer}
+  .r-body a.wl:hover{border-bottom-color:#e9b949}
+  .r-body .wl-missing{color:rgba(233,238,247,.45);border-bottom:1px dashed rgba(233,238,247,.25)}
+  .r-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:rgba(255,255,255,.07);
+    border-radius:5px;padding:1px 5px;color:#e6d9b8}
+  .r-body pre{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;overflow:auto;margin:.6em 0 1em}
+  .r-body pre code{background:none;padding:0;color:#cfd8e3;font-size:12px;line-height:1.6}
+  .r-body blockquote{margin:.6em 0 1em;padding:6px 14px;border-left:2px solid rgba(233,185,73,.55);background:rgba(233,185,73,.05);color:rgba(233,238,247,.8)}
+  .r-body blockquote p{margin:.3em 0}
+  .r-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:1.2em 0}
+  .r-body .md-table{overflow:auto;margin:.6em 0 1em}
+  .r-body table{border-collapse:collapse;font-size:12.5px;width:100%}
+  .r-body th,.r-body td{border:1px solid rgba(255,255,255,.12);padding:6px 9px;text-align:left;vertical-align:top}
+  .r-body th{background:rgba(255,255,255,.06);color:#f0f3f8;font-weight:600}
+  .r-body .md-img{display:inline-block;border:1px dashed rgba(255,255,255,.2);border-radius:6px;padding:2px 8px;font-size:12px;color:rgba(233,238,247,.55)}
+  .r-empty{color:rgba(233,238,247,.45)}
+  #pTitle{cursor:pointer;transition:color .2s}
+  #pTitle:hover{color:#e9b949}
   /* ---------- 入场 ---------- */
   #scene,#labels,#brand,#toolbar,#legend,#hint{animation:fadeIn 1.4s ease both}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -201,7 +240,7 @@
     </div>
     <div class="pact">
       <button class="b1" id="pFocus" data-i18n="pFocus">聚焦此星</button>
-      <button class="b2" id="pCopy" data-i18n="pCopy">复制 wikilink</button>
+      <button class="b2" id="pRead" data-i18n="pRead">阅读全文</button>
     </div>
     <h3><span data-i18n="outLinks">出链</span> <i id="pOutN"></i></h3>
     <ul id="pOut"></ul>
@@ -222,6 +261,15 @@
     <div class="m-status" id="mStatus">等待选择文件夹…</div>
     <p class="m-cli" id="mCli">命令行构建：<code>python3 build_starmap.py --wiki ~/wiki</code><br>目录约定：<code>entities/ concepts/ …</code>，页面用 <code>[[wikilink]]</code> 互链；自动跳过 <code>raw/</code>、<code>_archive/</code>、<code>_viz/</code>。</p>
     <input id="dirPick" type="file" webkitdirectory multiple style="display:none">
+  </div>
+</div>
+
+<div id="reader">
+  <div class="r-card">
+    <button class="pclose" id="rClose" aria-label="关闭">×</button>
+    <div class="r-top"><span class="dot" id="rDot"></span><span id="rSub"></span></div>
+    <h2 id="rTitle"></h2>
+    <div class="r-body" id="rBody"></div>
   </div>
 </div>
 
@@ -268,7 +316,7 @@
       btnSync: '更新记忆', btnRandom: '随机探索', btnReset: '重置视角',
       legendCap: '星 域', hint: '拖拽旋转 · 滚轮缩放 · 点击星体查看连接',
       type: '类型', updated: '更新', chars: '正文', links: '连接',
-      pFocus: '聚焦此星', pCopy: '复制 wikilink', outLinks: '出链', inLinks: '入链', close: '关闭',
+      pFocus: '聚焦此星', pCopy: '复制 wikilink', pRead: '阅读全文', readTip: '点击标题或此按钮查看全文', noBody: '（此页暂无正文）', outLinks: '出链', inLinks: '入链', close: '关闭',
       modalTitle: '更新记忆',
       modalSub: '选择一个 wiki 文件夹（含 markdown + wikilink），星图会在浏览器本地重新生成——只读取，不上传任何数据。',
       mPick: '选择 Wiki 文件夹', mExport: '下载更新后的 HTML', mStatusInit: '等待选择文件夹…',
@@ -296,7 +344,7 @@
       btnSync: 'Sync memory', btnRandom: 'Random star', btnReset: 'Reset view',
       legendCap: 'DOMAINS', hint: 'Drag to rotate · Scroll to zoom · Click a star for links',
       type: 'Type', updated: 'Updated', chars: 'Text', links: 'Links',
-      pFocus: 'Focus this star', pCopy: 'Copy wikilink', outLinks: 'Outgoing', inLinks: 'Incoming', close: 'Close',
+      pFocus: 'Focus this star', pCopy: 'Copy wikilink', pRead: 'Read page', readTip: 'Click the title or this button to read the page', noBody: '(No text content)', outLinks: 'Outgoing', inLinks: 'Incoming', close: 'Close',
       modalTitle: 'Sync memory',
       modalSub: 'Pick a wiki folder (markdown + wikilinks). The star map is rebuilt locally in your browser — files are only read, nothing is uploaded.',
       mPick: 'Choose wiki folder', mExport: 'Download updated HTML', mStatusInit: 'Waiting for a folder…',
@@ -356,6 +404,7 @@
       const sEl = $('#stats'); if (sEl) sEl.innerHTML = tr('stats')(DATA.stats || {});
       renderLegend(DATA.groups || []);
       if (state.selected && byId[state.selected]) fillPanel(byId[state.selected]);
+      if (reader.classList.contains('show') && readerId && byId[readerId]) openReader(readerId);
     }
     const lt = document.querySelector('#legend .cap'); if (lt) lt.textContent = tr('legendCap');
   }
@@ -935,6 +984,7 @@
     $('#pDot').style.boxShadow = '0 0 8px ' + n.color;
     $('#pGroup').textContent = (n.tags || []).map(domainLabel).join(' / ') || tr('uncategorized');
     $('#pTitle').textContent = n.title || n.id;
+    $('#pTitle').title = tr('readTip');
     $('#pTags').innerHTML = (n.tags || []).map(x => '<span class="ptag">' + esc(domainLabel(x)) + '</span>').join('');
     $('#pSum').textContent = n.summary || tr('noSummary');
     $('#pType').textContent = ({ entity: tr('typeEntity'), concept: tr('typeConcept') })[n.type] || n.type || '—';
@@ -954,14 +1004,100 @@
   });
   $('#pClose').onclick = () => select(null);
   $('#pFocus').onclick = () => { if (state.selected) focusNode(state.selected, true); };
-  $('#pCopy').onclick = () => {
-    const n = byId[state.selected]; if (!n) return;
-    const text = '[[' + n.id + (n.title && n.title !== n.id ? '|' + n.title : '') + ']]';
-    const done = () => toast(tr('copied')(text));
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-    } else fallbackCopy(text, done);
-  };
+  $('#pRead').onclick = () => { if (state.selected) openReader(state.selected); };
+  $('#pTitle').onclick = () => { if (state.selected) openReader(state.selected); };
+
+  /* ================= Markdown 阅读器 ================= */
+  const reader = $('#reader');
+  let readerId = null;
+  function mdInline(src){
+    const codes = [];
+    let s = String(src).replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+    s = esc(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a) => '<span class="md-img">🖼 ' + (a || 'image') + '</span>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, a, u) => '<a href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
+    s = s.replace(/\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|([^\]]+))?\]\]/g, (m, id, label) => {
+      const slug = id.trim();
+      const ok = !!byId[slug];
+      const txt = label || (ok && byId[slug].title) || slug;
+      return ok ? '<a href="#" class="wl" data-wl="' + slug + '">' + txt + '</a>' : '<span class="wl-missing">' + txt + '</span>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/\u0001(\d+)\u0001/g, (m, n) => '<code>' + esc(codes[+n]) + '</code>');
+    return s;
+  }
+  function isTableSep(l){
+    const t = l.trim();
+    if (!t.includes('|') || !t.includes('-')) return false;
+    return /^[\s:|\-]+$/.test(t) && t.includes('|');
+  }
+  function mdCells(l){ return l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim()); }
+  function renderMD(src){
+    const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = []; let i = 0, para = [];
+    function flushPara(){ if (para.length){ out.push('<p>' + para.map(mdInline).join('<br>') + '</p>'); para = []; } }
+    while (i < lines.length){
+      const l = lines[i];
+      if (/^\s*```/.test(l)){
+        flushPara(); const buf = []; i++;
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
+      }
+      let m = l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
+      if (m){ flushPara(); out.push('<h' + m[1].length + '>' + mdInline(m[2]) + '</h' + m[1].length + '>'); i++; continue; }
+      if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(l)){ flushPara(); out.push('<hr>'); i++; continue; }
+      if (/^\s{0,3}>\s?/.test(l)){
+        flushPara(); const buf = [];
+        while (i < lines.length && /^\s{0,3}>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++; }
+        out.push('<blockquote>' + buf.map(mdInline).join('<br>') + '</blockquote>'); continue;
+      }
+      if (l.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])){
+        flushPara(); const head = mdCells(l); i += 2; const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) { rows.push(mdCells(lines[i])); i++; }
+        let h = '<div class="md-table"><table><thead><tr>' + head.map(c => '<th>' + mdInline(c) + '</th>').join('') + '</tr></thead><tbody>';
+        h += rows.map(r => '<tr>' + head.map((_, k) => '<td>' + mdInline(r[k] || '') + '</td>').join('') + '</tr>').join('');
+        out.push(h + '</tbody></table></div>'); continue;
+      }
+      m = l.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+      if (m){
+        flushPara(); const ordered = /\d/.test(m[2]); const items = [];
+        while (i < lines.length){
+          const mm = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+          if (!mm) break;
+          items.push('<li>' + mdInline(mm[3]) + '</li>'); i++;
+        }
+        out.push((ordered ? '<ol>' : '<ul>') + items.join('') + (ordered ? '</ol>' : '</ul>')); continue;
+      }
+      if (!l.trim()){ flushPara(); i++; continue; }
+      para.push(l); i++;
+    }
+    flushPara();
+    return out.join('\n');
+  }
+  function openReader(id){
+    const n = byId[id]; if (!n) return;
+    readerId = id;
+    $('#rDot').style.background = n.color; $('#rDot').style.boxShadow = '0 0 8px ' + n.color;
+    $('#rSub').textContent = (n.tags || []).map(domainLabel).join(' · ') || tr('uncategorized');
+    $('#rTitle').textContent = n.title || n.id;
+    const md = String(n.md || '').replace(/^\s*#\s+[^\n]*\n+/, '');   // 去掉正文开头与弹窗标题重复的一级标题
+    $('#rBody').innerHTML = md ? renderMD(md) : '<p class="r-empty">' + esc(tr('noBody')) + '</p>';
+    $('#rBody').scrollTop = 0;
+    reader.classList.add('show');
+  }
+  function closeReader(){ reader.classList.remove('show'); readerId = null; }
+  reader.addEventListener('click', e => {
+    if (e.target === reader){ closeReader(); return; }
+    const wl = e.target.closest('.wl');
+    if (wl){
+      e.preventDefault();
+      const id = wl.getAttribute('data-wl');
+      if (byId[id]){ if (state.selected !== id) select(id); openReader(id); }
+    }
+  });
+  $('#rClose').onclick = closeReader;
   function fallbackCopy(text, done){
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); done(); } catch(e){ toast(tr('copyFail')); }
@@ -1010,8 +1146,11 @@
     select(p.id); focusNode(p.id);
   };
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !qInput.matches(':focus')) select(null);
-    if (e.key === ' ' && !qInput.matches(':focus') && !$('#modal').classList.contains('show')){
+    if (e.key === 'Escape'){
+      if (reader.classList.contains('show')){ closeReader(); return; }
+      if (!qInput.matches(':focus')) select(null);
+    }
+    if (e.key === ' ' && !qInput.matches(':focus') && !$('#modal').classList.contains('show') && !reader.classList.contains('show')){
       e.preventDefault(); $('#btnRandom').click();
     }
   });
@@ -1138,7 +1277,7 @@
         }
       }
       meta[id] = { id, title, tags, type: f('type') || 'concept', updated: f('updated'), created: f('created'),
-        summary: (sm || '').slice(0, 180), chars: body.length, out: [], in: [], deg: 0 };
+        summary: (sm || '').slice(0, 180), chars: body.length, md: body.trim(), out: [], in: [], deg: 0 };
       const re = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
       let m;
       while ((m = re.exec(body))){

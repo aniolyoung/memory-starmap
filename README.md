@@ -35,6 +35,7 @@
 - **真数据**：节点 = 页面，大小 = 连接数，颜色 = 首个标签（星域），连线 = wikilink（粗细/亮度随引用次数）。
 - **交互**：拖拽旋转 · 滚轮缩放 · 闲置自转 · 悬停提示 · 点击看摘要/元数据/出链入链（`↔` 双向）· 链接跳转 · 搜索（标题/标签/摘要，回车聚焦）· 随机探索 · 重置视角 · 星域筛选。
 - **更新记忆（浏览器内）**：顶部「更新记忆」→ 选 wiki 文件夹 → 浏览器本地解析 markdown、计算布局、重建星图；再点「下载更新后的 HTML」得到一个包含最新数据、可分享的独立文件。
+- **点标题读全文**：详情面板里点页面标题（或「阅读全文」按钮）直接弹出内置 Markdown 阅读器——标题/列表/表格/代码块/引用都能渲染，文内 `[[wikilink]]` 可点着跳转，不用去访达里翻文件。
 - **中文 / English 界面**：默认跟随浏览器语言，右上角一键切换（按钮显示 `English` / `中文`，选择记住在 localStorage）；星域配色支持英文标签别名（`People` / `Companies` / `Projects` / `Methods` / `Tech`…），英文知识库不再是清一色灰色；常用星域名在英文界面会翻译显示（人物 → People、公司 → Companies、项目 → Projects、方法论 → Methods、技术 → Tech、命理 → Astrology），英文标签在中文界面也会反向显示为中文。
 - **CLI 构建**：`python3 build_starmap.py --wiki <你的 wiki>` 生成同样的单文件。
 - 标签自动避让（屏幕级碰撞检测）；`prefers-reduced-motion` 下关闭自转/闪烁等动效。
@@ -81,6 +82,7 @@ memory-starmap/
 ├── template.html         页面本体：CSS + Three.js 场景 + 浏览器内解析/导出
 ├── vendor/three.min.js   Three.js r128（MIT，内联进输出）
 ├── demo.html             演示（用虚构 demo wiki 构建，可直接打开）
+├── demo-wiki/            生成 demo.html 的虚构 wiki（18 页，可自己重建演示）
 ├── index.html            与 demo.html 相同 —— 供 GitHub Pages 作为首页
 ├── screenshots/          预览图
 ├── README.md / README.en.md   中文 / 完整英文说明
@@ -114,7 +116,7 @@ memory-starmap/
 
 - 无版权风险：背景银河/星云/星芒全部由 canvas 噪声函数在运行时计算生成。
 - 大仓库（几千个页面）会让浏览器内构建变慢（O(n²) 力导向布局，迭代次数会自动减少）；这种规模建议用 CLI（Python 版更快）生成后再分享 HTML。
-- 星图数据只包含标题、标签、摘要（≤180 字）、字数与链接关系，不嵌入正文全文。
+- 星图数据包含标题、标签、摘要（≤180 字）、字数、链接关系，以及每页的 **markdown 正文**（供内置阅读器离线阅读）。所以分享这个 HTML 等于分享这些页面的文字——敏感知识库请先删减再分享。
 - GitHub Pages 可能有最多 10 分钟的缓存（`cache-control: max-age=600`），改完没看到变化请强制刷新（⌥⌘R / Ctrl-F5）。
 
 ## License
